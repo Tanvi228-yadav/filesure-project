@@ -15,8 +15,21 @@ export function normalise(src,i=0){
  f.id=f.id||`ROW-${i+1}`
  return f
 }
-export const COLUMNS='company,cin,status,id,form,filed,financial_year,unit,revenue,profit,shareholders,shares,raised_inr,lender,amount_inr,name,directors,capital_inr,note'.split(',')
-export const TEMPLATE=COLUMNS.join(',')+'\n'
+const HEADS={'filing id':'id','form type':'form','date filed':'filed','financial year':'financial_year',unit:'unit',revenue:'revenue','profit or loss':'profit',shareholders:'shareholders','shares issued':'shares','amount raised':'raised_inr',lender:'lender','loan amount':'amount_inr','director name':'name','directors at incorporation':'directors','initial capital':'capital_inr',note:'note'}
+const COMPANY={'company name':'company',cin:'cin','company status':'status','authorised capital':'authorized_capital_inr','paid-up capital':'paid_up_capital_inr'}
+const label=v=>String(v??'').replace(/\(₹\)|\*/g,'').trim().toLowerCase()
+// Rows of the Excel template: company details first, then the filings table.
+export function fromRows(rows){
+ const top=rows.findIndex(r=>r.some(c=>label(c)==='form type'))
+ if(top<0)throw Error('This is not the FileSure template: the “Form type” column is missing.')
+ const out={filings:[]}
+ for(const r of rows.slice(0,top)){const k=COMPANY[label(r[0])],v=r.slice(1).find(c=>c!=null&&c!=='');if(k&&v!=null)out[k]=k.endsWith('_inr')?+String(v).replace(/[,₹\s]/g,''):String(v).trim()}
+ const keys=rows[top].map(c=>HEADS[label(c)])
+ for(const r of rows.slice(top+1)){const o={};r.forEach((c,i)=>{if(keys[i]&&c!=null&&c!=='')o[keys[i]]=c instanceof Date?c.toISOString().slice(0,10):c});if(Object.keys(o).length)out.filings.push(o)}
+ if(!out.company)throw Error('Enter the company name at the top of the template.')
+ if(!out.filings.length)throw Error('The template has no filing rows yet.')
+ return out
+}
 export function fromCsv(text){
  const rows=[[]];let cell='',q=false
  for(let i=0;i<text.length;i++){const c=text[i]
