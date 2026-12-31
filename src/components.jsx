@@ -2,12 +2,12 @@ import {Fragment,useState,useEffect} from 'react'
 import {ComposedChart,Bar,XAxis,YAxis,Tooltip,CartesianGrid,ResponsiveContainer,Cell,ReferenceLine,ReferenceArea} from 'recharts'
 import {FileText,AlertTriangle,CheckCircle2,Info,XCircle,Upload,Download,Menu,ChevronDown,Plus,Search,Hexagon,TrendingUp} from 'lucide-react'
 import {money,rupees,day} from './data'
-export function Header({items,active,pick,cur,setCur,onFile,onDownload,busy}){const [open,setOpen]=useState(false);return <header>
+export function Header({items,active,pick,cur,setCur,onFile,busy}){const [open,setOpen]=useState(false);return <header>
  <a className="brand" href="#home" title="Home"><span className="logo"><Hexagon size={30} strokeWidth={2.5}/><FileText size={12}/></span><div><b>FileSure</b><small>Filings Intelligence</small></div></a>
  <div className="selects">{items.length>1&&<span className="search"><Search size={14}/><select aria-label="Company" value={active} onChange={e=>pick(+e.target.value)}>{items.map((d,i)=><option key={i} value={i}>{d.company||'Unnamed company'}</option>)}</select></span>}
  <div className="seg" role="group" aria-label="Currency">{[['L','₹ Lakhs'],['Cr','₹ Crores']].map(([v,t])=><button key={v} className={cur===v?'on':''} aria-pressed={cur===v} onClick={()=>setCur(v)}>{t}</button>)}</div></div>
  <div className="actions"><label className="btn primary"><Plus size={15}/>{busy?'Reading…':'Upload data'}<input type="file" accept=".xlsx,.json,.csv" multiple onChange={e=>{onFile([...e.target.files]);e.target.value=''}}/></label>
- <button className="btn" onClick={onDownload}><Download size={15}/>Download</button><button className="btn" onClick={()=>window.print()}>PDF</button><button className="btn menu" aria-label="Sections" onClick={()=>setOpen(!open)}><Menu size={18}/></button></div>
+ <button className="btn" onClick={()=>window.print()}><Download size={15}/>Download as PDF</button><button className="btn menu" aria-label="Sections" onClick={()=>setOpen(!open)}><Menu size={18}/></button></div>
  {open&&<nav className="mnav">{['story','problems','trajectory','details','log'].map(s=><a key={s} href={'#'+s} onClick={()=>setOpen(false)}>{s}</a>)}</nav>}</header>}
 export const CompanyHeader=({a,data})=><section className="chead"><h1>{a.name}</h1><div className="meta">{data.status&&<span className="status">{data.status}</span>}<span>Incorporated: {a.inc?.date||'not in filings'}</span><span>{a.valid} Valid Filings</span>{data.cin&&<span className="plain">CIN: {data.cin}</span>}</div></section>
 export const OneMinuteStory=({text})=><div className="card story"><h2>THE 1-MINUTE STORY</h2><p>{text}</p></div>

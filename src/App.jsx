@@ -22,13 +22,12 @@ export default function App(){
   setItems(next);setActive(at);setVer(v=>v+1);setBusy(false)
   try{localStorage.setItem(STORE,JSON.stringify(next))}catch{msg.push('Could not save in this browser; data lasts until you close the page.')}
   say(msg.join(' '),bad);if(next.length&&(!location.hash||location.hash==='#home'))location.hash='app'}
- const download=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=a.name.replace(/\W+/g,'_')+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  const save=(text,name)=>{const u=URL.createObjectURL(new Blob([text])),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  const clear=()=>{if(!window.confirm('Delete all uploaded data from this browser?'))return;try{localStorage.removeItem(STORE)}catch{}setItems([]);setActive(0);location.hash='home'}
  const toast=toasts&&<div role="status" className={'toast '+(toasts.bad?'bad':'')} onClick={()=>setToast(null)}>{toasts.text}</div>
  if(!data||!view||view==='home')return <><Landing onFile={onFile} busy={busy} hasData={!!data} onTemplate={()=>{const l=document.createElement('a');l.href=template;l.download='template.xlsx';l.click()}}/>{toast}</>
  return <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();onFile([...e.dataTransfer.files])}}>
-  <C.Header items={items} active={active} pick={i=>{setActive(i);setVer(v=>v+1)}} cur={cur} setCur={setCur} onFile={onFile} onDownload={download} busy={busy}/>
+  <C.Header items={items} active={active} pick={i=>{setActive(i);setVer(v=>v+1)}} cur={cur} setCur={setCur} onFile={onFile} busy={busy}/>
   {toast}
   <main><C.CompanyHeader a={a} data={data}/>
    <section className="split" id="story"><C.OneMinuteStory text={story(a)}/><C.KPIGrid a={a} cur={cur}/></section>
