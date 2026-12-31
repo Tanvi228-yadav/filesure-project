@@ -1,14 +1,24 @@
-# FileSure: A Company’s Story
+# FileSure — company filings, made clear
 
-**Use it:** open `docs/index.html` in a browser. No install or server needed.
+[**Open FileSure**](https://tanvi228-yadav.github.io/filesure-project/)
 
-**Add a company:** Upload data (Excel template or JSON, or drag and drop). One company per file. "Download the template" gives template.xlsx; fill one row per filing.
-Nothing is shown until you upload a file.
-Recognised: AOC-4, MGT-7, INC-32, PAS-3, CHG-1, CHG-4 or their plain names; units in rupees, thousands, lakhs, millions or crores; directors separated by ";".
-Director changes use the forms "Director joined" / "Director left" with a name.
+FileSure turns a company's filing records into a clear, year-by-year story. See how revenue and profit change, review key company events, and spot records that may need checking.
 
-**Report:** choose "Download as PDF", then select "Save as PDF" in your browser's print dialog.
+## Get started
 
-**Data:** stays in your browser (no server). Fonts load from Google Fonts.
+1. Open FileSure using the link above.
+2. Select your filing files, or drag and drop them onto the page. You can also download the Excel template from the start screen.
+3. Review the company story, financial trends, filing timeline, and data-quality notes.
+4. Choose **Download as PDF** to print or save a report.
 
-**Develop:** `npm install`, `npm run dev`, `npm run build`.
+FileSure accepts Excel (`.xlsx`), CSV (`.csv`), and JSON (`.json`) files. For the smoothest start, use the Excel template. Keep each file to one company; you can add more files later.
+
+## About your data
+
+Your filing data is processed in your browser and is not uploaded to a FileSure server. The browser stores it on this device so you can return to it later. Choose **Delete uploaded data** in the dashboard to remove it. Fonts are loaded from Google Fonts.
+
+FileSure summarizes the records you provide; it does not verify them against MCA records. Check any flagged items against the original filings before relying on the figures.
+
+## For developers
+
+Run locally with `npm install` and `npm run dev`. Build with `npm run build`.
