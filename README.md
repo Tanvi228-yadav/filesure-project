@@ -1,6 +1,8 @@
 # FileSure — company filings, made clear
 
-[**Open FileSure**](https://tanvi228-yadav.github.io/filesure-project/)
+[**Open FileSure**](https://www.filesure.com/)
+
+If the custom domain is unavailable, use the [GitHub Pages link](https://tanvi228-yadav.github.io/filesure-project/).
 
 FileSure turns a company's filing records into a clear, year-by-year story. See how revenue and profit change, review key company events, and spot records that may need checking.
 
