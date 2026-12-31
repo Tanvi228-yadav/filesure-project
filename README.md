@@ -1,0 +1,13 @@
+# FileSure: A Company’s Story
+
+**Use it:** open `docs/index.html` in a browser. No install or server needed.
+
+**Add a company:** Upload data (JSON or CSV, or drag and drop). One company per file. "Template" gives the column names; fill one row per filing.
+Recognised: AOC-4, MGT-7, INC-32, PAS-3, CHG-1, CHG-4 or their plain names; units in rupees, thousands, lakhs, millions or crores; directors separated by ";" in CSV.
+Director changes use the forms "Director joined" / "Director left" with a name.
+
+**Report:** choose PDF, then "Save as PDF".
+
+**Data:** stays in your browser (no server). Fonts load from Google Fonts.
+
+**Develop:** `npm install`, `npm run dev`, `npm test`, `npm run build`.
