@@ -20,11 +20,11 @@ export function analyse(data,fix=true){
  const seen=new Map(),ids=new Set()
  const rows=data.filings.map((source,i)=>{const f=normalise(source,i);const r={...f,source,key:i,date:isoDate(f.filed),status:'Verified',used:true}
   const k=key(normalise(source))
-  if(seen.has(k)){r.status='Duplicate Removed';r.used=false;issue('green','Duplicate Filing Removed',f.financial_year,`${f.form} ${f.id} appears twice with the same details.`,'Counted once. Both copies stay in the audit log.')}
+  if(seen.has(k)){r.status='Duplicate Removed';r.used=false;issue('amber','Duplicate Filing Removed',f.financial_year,`${f.form} ${f.id} appears twice with the same details.`,'Counted once. Both copies stay in the audit log.')}
   else{seen.set(k,r);if(ids.has(f.id))issue('amber','Reused filing ID',f.financial_year,`Two different records share ID ${f.id}.`,'Both kept. Check the source filing.')}
   ids.add(f.id)
   if(!r.date){r.status='Needs Review';issue('red','Unreadable filing date',f.financial_year,`${f.id} has the date “${f.filed??'blank'}”.`,'Record kept and flagged.')}
-  else if(source.filed&&r.date!==source.filed)issue('green','Mixed Date Formats Standardized',f.financial_year,`${f.id} is dated ${source.filed} instead of year-month-day.`,`Read as ${day(r.date)}.`)
+  else if(source.filed&&r.date!==source.filed)issue('blue','Mixed Date Formats Standardized',f.financial_year,`${f.id} is dated ${source.filed} instead of year-month-day.`,`Read as ${day(r.date)}.`)
   const y=start(f.financial_year)
   if(r.date&&y!=null&&r.date<`${y+1}-03-31`){r.status='Needs Review';issue('red','Filed before year end',f.financial_year,`${f.id} was filed before its financial year closed.`,'Flagged for checking.')}
   return r})
@@ -38,7 +38,7 @@ export function analyse(data,fix=true){
   for(const old of g.slice(0,-1)){
    const changed=old.revenue!==last.revenue||old.profit!==last.profit||old.unit!==last.unit,revised=/revis/i.test(last.note||'')
    old.used=false;old.status='Superseded'
-   if(changed&&revised){last.status='Revised Used';issue('blue','Revised Accounts',fy,`Revenue ${old.revenue} → ${last.revenue}, profit ${old.profit} → ${last.profit} (${last.unit}).`,`Latest revision ${last.id} used.`)}
+   if(changed&&revised){last.status='Revised Used';issue('amber','Revised Accounts',fy,`Revenue ${old.revenue} → ${last.revenue}, profit ${old.profit} → ${last.profit} (${last.unit}).`,`Latest revision ${last.id} used.`)}
    else if(changed){last.status='Needs Review';issue('red','Conflicting financial records',fy,`${old.id} and ${last.id} report different figures without a revision note.`,`Latest filing ${last.id} used for now. Please confirm.`)}}
   const k=UNIT[String(last.unit).toLowerCase()],val=v=>typeof v==='number'&&k?+(v*k).toFixed(5):null
   const x={fy,revenue:val(last.revenue),profit:val(last.profit),row:last,flag:''}
@@ -52,10 +52,10 @@ export function analyse(data,fix=true){
   if(x.revenue<avg/20&&x.revenue*100>avg/4&&x.revenue*100<avg*4){
    const was=money(x.revenue)
    if(fix){x.revenue=+(x.revenue*100).toFixed(2);if(x.profit!=null)x.profit=+(x.profit*100).toFixed(2);x.row.status='Unit Auto-Corrected';x.flag='Auto-corrected'}else{x.row.status='Needs Review';x.flag='Suspected typo'}
-   issue('amber','Likely Unit Error',x.fy,`Revenue reads ${was}, about 100 times smaller than nearby years. It was probably filed in crores but labelled lakhs.`,fix?`Assumed crores: now ${money(x.revenue)}. Please confirm with the company.`:'Shown as filed. Turn on auto-correct to adjust.')}})
+   issue('red','Likely Unit Error',x.fy,`Revenue reads ${was}, about 100 times smaller than nearby years. It was probably filed in crores but labelled lakhs.`,fix?`Assumed crores: now ${money(x.revenue)}. Please confirm with the company.`:'Shown as filed. Turn on auto-correct to adjust.')}})
  const inc=rows.find(r=>r.form==='Incorporation'&&r.used)
  const ys=years.map(x=>start(x.fy)),gaps=[]
- if(ys.length)for(let y=Math.min(...ys);y<=Math.max(...ys);y++)if(!ys.includes(y)){gaps.push(fyName(y));issue('red','Missing Accounts',fyName(y),'No annual accounts were found for this year.','Left as a gap in the chart. Nothing was estimated.')}
+ if(ys.length)for(let y=Math.min(...ys);y<=Math.max(...ys);y++)if(!ys.includes(y)){gaps.push(fyName(y));issue('amber','Missing Accounts',fyName(y),'No annual accounts were found for this year.','Left as a gap in the chart. Nothing was estimated.')}
  const noReturn=years.map(x=>x.fy).filter(fy=>!rows.some(r=>r.form==='Annual return'&&r.financial_year===fy))
  if(noReturn.length)issue('amber','Annual returns not in file',noReturn.join(', '),'Accounts exist for these years but no annual return was supplied.','Check the MCA records. This file may be incomplete.')
  const used=rows.filter(r=>r.used).sort((a,b)=>(a.date||'').localeCompare(b.date||''))
